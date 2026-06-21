@@ -453,27 +453,51 @@ function initContactForm() {
         });
         
         if (isFormValid) {
-            // Simulate form submission
             const btn = form.querySelector('.btn-submit');
             const originalText = btn.innerHTML;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
             btn.disabled = true;
             
-            setTimeout(() => {
+            const formData = {
+                name: form.querySelector('#name').value,
+                email: form.querySelector('#email').value,
+                subject: form.querySelector('#subject').value,
+                message: form.querySelector('#message').value
+            };
+            
+            fetch("https://formsubmit.co/ajax/susmithareddy3112@gmail.com", {
+                method: "POST",
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
                 btn.innerHTML = originalText;
                 btn.disabled = false;
                 form.reset();
                 
                 formStatus.textContent = 'Message sent successfully! I will get back to you soon.';
                 formStatus.className = 'form-status success';
+                formStatus.style.display = 'block';
                 
                 setTimeout(() => {
                     formStatus.style.display = 'none';
                 }, 5000);
-            }, 1500);
+            })
+            .catch(error => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                formStatus.textContent = 'Oops! There was a problem submitting your form.';
+                formStatus.className = 'form-status error';
+                formStatus.style.display = 'block';
+            });
         } else {
             formStatus.textContent = 'Please fix the errors in the form before submitting.';
             formStatus.className = 'form-status error';
+            formStatus.style.display = 'block';
         }
     });
 }
